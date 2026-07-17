@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>MACKERMAN98</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    font-family: 'Tahoma', 'MS Sans Serif', Geneva, sans-serif;
+    font-size: 12px;
+    user-select: none;
+  }
+
+  /* =====================================================
+     THEME VARIABLES — light (win98) is default on <body>
+     ===================================================== */
+  body {
+    --desktop-bg: #008080;
+    --win-face: #C0C0C0;
+    --win-border-hi: #FFFFFF;
+    --win-border-lo: #000000;
+    --title-grad: linear-gradient(90deg, #0A246A, #A6CAF0 90%);
+    --title-text: #fff;
+    --title-text-inactive: #DADADA;
+    --body-text: #000;
+    --link-color: #0000EE;
+    --accent: #000080;
+    --accent-soft: #ECECEC;
+    --card-bg: #ECECEC;
+    --font-main: 'Tahoma', 'MS Sans Serif', Geneva, sans-serif;
+    --taskbar-bg: #C0C0C0;
+    --icon-label: #fff;
+    --placeholder: #808080;
+    background: var(--desktop-bg);
+    background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.04) 1px, transparent 0);
+    background-size: 4px 4px;
+    color: var(--body-text);
+    position: relative;
+    transition: background 0.4s ease;
+  }
+
+  body[data-theme="hacker"] {
+    --desktop-bg: #060907;
+    --win-face: #0b0f0c;
+    --title-grad: none;
+    --title-text: #3dff5a;
+    --title-text-inactive: #1c8f36;
+    --body-text: #b7f2c4;
+    --link-color: #7dffb0;
+    --accent: #2c8f42;
+    --accent-soft: #0a120c;
+    --card-bg: #0a120c;
+    --font-main: 'Share Tech Mono', 'Courier New', monospace;
+    --taskbar-bg: #0b0f0c;
+    --icon-label: #a9ffb8;
+    --placeholder: #4d6b53;
+    background-image: none;
+    font-family: var(--font-main);
+  }
+
+  #matrix-bg, #scanlines, #vignette { display: none; }
+  body.matrix-on #matrix-bg,
+  body[data-theme="hacker"] #matrix-bg { display: block; }
+  body[data-theme="hacker"] #scanlines,
+  body[data-theme="hacker"] #vignette { display: block; }
+  #matrix-bg { position: fixed; inset: 0; z-index: 0; opacity: 0.35; }
+  body:not([data-theme="hacker"]) #matrix-bg { opacity: 0.55; }
+  #scanlines {
+    position: fixed; inset: 0; z-index: 999; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px, rgba(0,0,0,0.18) 3px, rgba(0,0,0,0) 4px);
+    mix-blend-mode: multiply;
+  }
+  #vignette { position: fixed; inset: 0; z-index: 998; pointer-events: none; box-shadow: inset 0 0 180px rgba(0,0,0,0.85); }
+
+  /* ---------- 3D BEVEL / TERMINAL BORDER ---------- */
+  .raised {
+    background: var(--win-face);
+    border-top: 2px solid var(--win-border-hi);
+    border-left: 2px solid var(--win-border-hi);
+    border-right: 2px solid var(--win-border-lo);
+    border-bottom: 2px solid var(--win-border-lo);
+    box-shadow: inset 1px 1px 0 #DFDFDF, inset -1px -1px 0 #808080;
+  }
+  body[data-theme="hacker"] .raised {
+    border: 1px solid var(--accent);
+    box-shadow: 0 0 0 1px #000, 0 0 20px rgba(61,255,90,0.15);
+  }
+  .btn98 {
+    background: var(--win-face);
+    border-top: 2px solid var(--win-border-hi);
+    border-left: 2px solid var(--win-border-hi);
+    border-right: 2px solid var(--win-border-lo);
+    border-bottom: 2px solid var(--win-border-lo);
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--body-text);
+    font-family: var(--font-main);
+    touch-action: manipulation;
+  }
+  .btn98:active {
+    border-top: 2px solid var(--win-border-lo);
+    border-left: 2px solid var(--win-border-lo);
+    border-right: 2px solid var(--win-border-hi);
+    border-bottom: 2px solid var(--win-border-hi);
+  }
+  body[data-theme="hacker"] .btn98 {
+    border: 1px solid var(--accent);
+    background: transparent;
+    color: #3dff5a;
+  }
+  body[data-theme="hacker"] .btn98:hover { background: #3dff5a; color: #060907; }
+
+  /* ---------- DESKTOP ICONS ---------- */
+  #desktop-icons {
+    position: absolute; top: 12px; left: 12px;
+    display: flex; flex-direction: column; flex-wrap: wrap; gap: 4px;
+    height: calc(100% - 60px); align-content: flex-start; z-index: 5;
+  }
+  .icon {
+    width: 82px; height: 82px; margin-bottom: 6px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    cursor: pointer; padding: 4px; border: 1px dotted transparent;
+    touch-action: manipulation;
+  }
+  .icon:focus, .icon.selected {
+    border: 1px dotted #fff;
+    background: rgba(0,0,80,0.35);
+  }
+  body[data-theme="hacker"] .icon:focus, body[data-theme="hacker"] .icon.selected {
+    border: 1px solid #3dff5a;
+    background: rgba(61,255,90,0.08);
+  }
+  .icon .glyph {
+    width: 34px; height: 34px; margin-bottom: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; filter: drop-shadow(1px 1px 0 #000);
+  }
+  body[data-theme="hacker"] .icon .glyph { filter: drop-shadow(0 0 4px #3dff5a); }
+  .icon span.label {
+    color: var(--icon-label); font-size: 11px; line-height: 1.15;
+    text-shadow: 1px 1px 1px #000; padding: 1px 2px;
+  }
+  body[data-theme="hacker"] .icon span.label { text-shadow: none; }
+  .icon.selected span.label { background: var(--accent); }
+  body[data-theme="hacker"] .icon.selected span.label { background: transparent; }
+
+  /* ---------- WINDOWS ---------- */
+  .win {
+    position: absolute; min-width: 300px; display: none; flex-direction: column; z-index: 10;
+    font-family: var(--font-main);
+  }
+  .win.open { display: flex; }
+  .titlebar {
+    background: var(--title-grad);
+    color: var(--title-text);
+    font-weight: bold; font-size: 12px;
+    padding: 3px 3px 3px 6px;
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: default; letter-spacing: 0.2px;
+    touch-action: none;
+  }
+  body[data-theme="hacker"] .titlebar {
+    background: #0f1b12;
+    border-bottom: 1px solid var(--accent);
+  }
+  .win.inactive .titlebar { color: var(--title-text-inactive); }
+  body:not([data-theme="hacker"]) .win.inactive .titlebar { background: linear-gradient(90deg, #808080, #C0C0C0 90%); }
+  body[data-theme="hacker"] .win.inactive .titlebar { border-color: #1c3d24; }
+  .titlebar .ttl { display:flex; align-items:center; gap:5px; overflow:hidden; white-space:nowrap; }
+  .titlebar-btns { display: flex; gap: 2px; }
+  .tbtn {
+    width: 16px; height: 14px; font-size: 10px; line-height: 10px; text-align: center;
+    background: var(--win-face);
+    border-top: 1px solid var(--win-border-hi); border-left: 1px solid var(--win-border-hi);
+    border-right: 1px solid var(--win-border-lo); border-bottom: 1px solid var(--win-border-lo);
+    color: var(--body-text); font-weight: bold; cursor: pointer; padding: 0;
+    touch-action: manipulation;
+  }
+  body[data-theme="hacker"] .tbtn { background: transparent; border: 1px solid var(--accent); color: #3dff5a; }
+  body[data-theme="hacker"] .tbtn:hover { background: #3dff5a; color: #060907; }
+  .menubar {
+    background: var(--win-face); border-bottom: 1px solid #808080;
+    padding: 2px 4px; font-size: 11px; display: flex; gap: 12px;
+  }
+  body[data-theme="hacker"] .menubar { border-color: #1c3d24; color: var(--accent); }
+  .menubar span { padding: 1px 4px; }
+  .win-body { background: var(--win-face); padding: 10px; overflow: auto; flex: 1; line-height: 1.5; color: var(--body-text); }
+  .win-content-inner {
+    background: #fff; border-top: 2px solid #808080; border-left: 2px solid #808080;
+    border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+    padding: 14px 16px; height: 100%; overflow: auto; color: #000;
+  }
+  body[data-theme="hacker"] .win-content-inner {
+    background: transparent; border: none; padding: 0; color: var(--body-text);
+  }
+  .statusbar { background: var(--win-face); border-top: 1px solid #fff; font-size: 11px; padding: 2px 6px; color: #333; }
+  body[data-theme="hacker"] .statusbar { border-color: #1c3d24; color: var(--accent); }
+
+  h2.section-title { margin: 0 0 8px; font-size: 15px; border-bottom: 1px solid var(--accent); padding-bottom: 3px; color: var(--accent); }
+  body[data-theme="hacker"] h2.section-title { color: #7dffb0; text-transform: uppercase; letter-spacing: 1px; border-bottom-style: dashed; }
+  .profile-photo {
+    float: left; width: 110px; height: auto; margin: 0 12px 8px 0;
+    border-top: 2px solid #808080; border-left: 2px solid #808080;
+    border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+    padding: 3px; background: #fff;
+  }
+  body[data-theme="hacker"] .profile-photo {
+    border: 1px solid var(--accent); padding: 3px; background: #0a120c;
+    filter: saturate(0.85) contrast(1.05);
+  }
+  .win-content-inner p, .win-content-inner ul { margin: 0 0 10px; }
+  .win-content-inner ul { margin-left: 18px; padding: 0; }
+  .win-content-inner a { color: var(--link-color); }
+  .tag {
+    display: inline-block; background: var(--accent); color: #fff; font-size: 10px;
+    padding: 2px 6px; margin: 2px 4px 2px 0;
+  }
+  body[data-theme="hacker"] .tag { background: transparent; border: 1px solid var(--accent); color: #7dffb0; }
+  .card {
+    border-top: 1px solid #808080; border-left: 1px solid #808080; border-right: 1px solid #fff; border-bottom: 1px solid #fff;
+    background: var(--card-bg); padding: 8px 10px; margin-bottom: 10px;
+  }
+  body[data-theme="hacker"] .card { border: 1px solid #1c3d24; }
+  .mini-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 10px; margin-top: 8px; }
+  .mini-slot {
+    background: var(--card-bg); border-top: 1px solid #808080; border-left: 1px solid #808080;
+    border-right: 1px solid #fff; border-bottom: 1px solid #fff;
+    height: 90px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 24px;
+  }
+  body[data-theme="hacker"] .mini-slot { border: 1px dashed var(--accent); color: #3dff5a; }
+  .mini-slot small { font-size: 9px; margin-top: 4px; color:#555; }
+  body[data-theme="hacker"] .mini-slot small { color: #6fae7d; }
+  .placeholder-note, .win-content-inner p[style] { color: var(--placeholder); }
+
+  /* ---------- ALBUM TILES (Warhammer gallery) ---------- */
+  .album-tile {
+    position: relative; height: 110px; cursor: pointer; overflow: hidden;
+    border-top: 1px solid #808080; border-left: 1px solid #808080;
+    border-right: 1px solid #fff; border-bottom: 1px solid #fff;
+    background: #000;
+  }
+  body[data-theme="hacker"] .album-tile { border: 1px solid var(--accent); }
+  .album-tile img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.85; transition: opacity 0.15s, transform 0.15s; }
+  .album-tile:hover img { opacity: 1; transform: scale(1.04); }
+  .album-tile .album-label {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 6px 3px;
+    background: linear-gradient(0deg, rgba(0,0,0,0.85), rgba(0,0,0,0));
+    color: #fff; font-size: 10.5px; font-weight: bold; text-shadow: 1px 1px 1px #000;
+  }
+  .album-tile .album-count {
+    position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.65); color: #fff;
+    font-size: 9px; padding: 1px 5px; border-radius: 2px;
+  }
+
+  /* ---------- LIGHTBOX ---------- */
+  #lightbox-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 3000;
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  #lightbox-overlay.open { display: flex; }
+  #lightbox-window {
+    background: var(--win-face); width: min(680px, 100%); max-height: 90vh;
+    display: flex; flex-direction: column; font-family: var(--font-main);
+  }
+  #lightbox-window .titlebar { flex-shrink: 0; }
+  #lightbox-stage {
+    position: relative; background: #000; display: flex; align-items: center; justify-content: center;
+    min-height: 240px; flex: 1; overflow: hidden;
+  }
+  #lightbox-stage img { max-width: 100%; max-height: 60vh; object-fit: contain; display: block; }
+  .lightbox-nav {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 38px; height: 44px; background: rgba(0,0,0,0.45); color: #fff;
+    border: none; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    touch-action: manipulation;
+  }
+  .lightbox-nav:hover { background: rgba(0,0,0,0.7); }
+  #lightbox-prev { left: 0; }
+  #lightbox-next { right: 0; }
+  #lightbox-footer {
+    padding: 8px 12px; background: var(--win-face); display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid #808080; font-size: 11px; color: var(--body-text);
+  }
+  body[data-theme="hacker"] #lightbox-footer { border-top: 1px solid #1c3d24; }
+  #lightbox-caption { flex: 1; margin-right: 10px; }
+  #lightbox-counter { white-space: nowrap; color: var(--placeholder); }
+
+  /* ---------- DOOM (js-dos) ---------- */
+  #dosbox { image-rendering: pixelated; }
+
+
+  .resize-handle {
+    position: absolute; width: 14px; height: 14px; right: 0; bottom: 0; cursor: nwse-resize;
+    background: linear-gradient(135deg, transparent 0 40%, #808080 40% 46%, transparent 46% 60%, #808080 60% 66%, transparent 66% 100%);
+    touch-action: none;
+  }
+  body[data-theme="hacker"] .resize-handle {
+    background: linear-gradient(135deg, transparent 0 40%, #2c8f42 40% 46%, transparent 46% 60%, #2c8f42 60% 66%, transparent 66% 100%);
+  }
+
+  /* ---------- TERMINAL WINDOW ---------- */
+  #terminal-output { white-space: pre-wrap; font-family: 'Share Tech Mono','Courier New',monospace; font-size: 12px; color: #3dff5a; background:#020603; padding: 8px; height: 100%; overflow-y: auto; }
+  body:not([data-theme="hacker"]) #terminal-output { color: #0f0; }
+  #terminal-line { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+  #terminal-line span.tprompt { color: #3dff5a; }
+  #terminal-input {
+    flex: 1; background: transparent; border: none; outline: none; color: #3dff5a;
+    font-family: 'Share Tech Mono','Courier New',monospace; font-size: 12px;
+  }
+
+  /* ---------- TASKBAR ---------- */
+  #taskbar {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 30px;
+    background: var(--taskbar-bg); border-top: 2px solid var(--win-border-hi);
+    display: flex; align-items: center; padding: 2px 3px; z-index: 1000; gap: 4px;
+  }
+  body[data-theme="hacker"] #taskbar { border-top: 1px solid var(--accent); box-shadow: 0 0 20px rgba(61,255,90,0.08); }
+  #start-btn { display: flex; align-items: center; gap: 4px; font-weight: bold; font-size: 12px; padding: 3px 8px 3px 4px; }
+  #start-btn.active { border-top: 2px solid #000; border-left: 2px solid #000; border-right: 2px solid #fff; border-bottom: 2px solid #fff; }
+  body[data-theme="hacker"] #start-btn.active { background: #3dff5a; color: #060907; }
+  #taskbar-sep { width: 2px; height: 24px; border-left: 1px solid #808080; border-right: 1px solid #fff; margin: 0 2px; }
+  body[data-theme="hacker"] #taskbar-sep { border-left-color: #1c3d24; border-right: none; }
+  #task-items { display: flex; gap: 3px; flex: 1; overflow: hidden; }
+  .task-item {
+    max-width: 160px; font-size: 11px; padding: 3px 8px; display: flex; align-items: center; gap: 5px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .task-item.active {
+    border-top: 2px solid #808080 !important; border-left: 2px solid #808080 !important;
+    border-right: 2px solid #fff !important; border-bottom: 2px solid #fff !important;
+  }
+  body[data-theme="hacker"] .task-item { border: 1px solid #1c3d24; color: #7dffb0; }
+  body[data-theme="hacker"] .task-item.active { border-color: #3dff5a !important; background: rgba(61,255,90,0.08); }
+  #clock { padding: 4px 10px; font-size: 11px; min-width: 62px; text-align: center; }
+  #theme-toggle { padding: 4px 10px; font-size: 11px; cursor: pointer; }
+
+  /* ---------- START MENU ---------- */
+  #start-menu { position: fixed; left: 2px; bottom: 32px; width: 220px; display: none; flex-direction: row; z-index: 1001; }
+  #start-menu.open { display: flex; }
+  #start-menu-band {
+    width: 24px; background: linear-gradient(180deg, #0A246A, #1848A0);
+    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px;
+  }
+  body[data-theme="hacker"] #start-menu-band { background: transparent; border-right: 1px solid var(--accent); align-items: flex-start; padding-top: 8px; }
+  #start-menu-band span {
+    writing-mode: vertical-rl; transform: rotate(180deg); color: #fff; font-weight: bold;
+    font-size: 15px; letter-spacing: 2px; font-style: italic;
+  }
+  body[data-theme="hacker"] #start-menu-band span { color: #3dff5a; font-style: normal; }
+  #start-menu-items { flex: 1; padding: 3px; background: var(--win-face); }
+  .sm-item, .sm-sub-trigger {
+    display: flex; align-items: center; gap: 8px; padding: 5px 8px; font-size: 12px; cursor: pointer; position: relative;
+    color: var(--body-text);
+  }
+  .sm-item:hover, .sm-sub-trigger:hover { background: var(--accent); color: #fff; }
+  body[data-theme="hacker"] .sm-item:hover, body[data-theme="hacker"] .sm-sub-trigger:hover { background: rgba(61,255,90,0.12); color: #3dff5a; }
+  .sm-glyph { width: 20px; text-align:center; font-size:15px; }
+  .sm-sep { border-top: 1px solid #808080; border-bottom: 1px solid #fff; margin: 3px 4px; }
+  body[data-theme="hacker"] .sm-sep { border-top: 1px solid #1c3d24; border-bottom: none; }
+  .sm-arrow { margin-left: auto; font-size: 10px; }
+  .submenu {
+    position: absolute; left: 100%; bottom: -3px; top: auto; width: 190px; background: var(--win-face);
+    border-top: 2px solid var(--win-border-hi); border-left: 2px solid var(--win-border-hi);
+    border-right: 2px solid var(--win-border-lo); border-bottom: 2px solid var(--win-border-lo);
+    padding: 3px; display: none;
+  }
+  body[data-theme="hacker"] .submenu { border: 1px solid var(--accent); }
+  .sm-sub-trigger:hover > .submenu, .submenu:hover { display: block; }
+
+  /* ---------- SHUTDOWN / BREACH SCREEN ---------- */
+  #shutdown-screen, #breach-screen {
+    position: fixed; inset: 0; background: #000; color: #fff; display: none;
+    align-items: center; justify-content: center; z-index: 5000; font-size: 20px; text-align: center;
+    flex-direction: column; gap: 14px;
+  }
+  #shutdown-screen.open, #breach-screen.open { display: flex; }
+  #shutdown-screen small, #breach-screen small { font-size: 12px; color: #aaa; max-width: 420px; }
+  #breach-screen { color: #3dff5a; font-family: 'Share Tech Mono', monospace; }
+  #breach-screen .line { opacity: 0; animation: fadein 0.15s forwards; }
+  @keyframes fadein { to { opacity: 1; } }
+
+  ::-webkit-scrollbar { width: 16px; height: 16px; }
+  ::-webkit-scrollbar-track { background: var(--win-face); }
+  ::-webkit-scrollbar-thumb { background: var(--win-face); border: 2px solid; border-color: #fff #808080 #808080 #fff; }
+
+  /* =====================================================
+     TOUCH DEVICES — tap-to-expand submenu instead of hover
+     (only kicks in on devices with no real hover, e.g. touch)
+     ===================================================== */
+  @media (hover: none) {
+    .sm-sub-trigger:hover > .submenu { display: none; }
+    .sm-sub-trigger.expanded > .submenu { display: block; }
+  }
+
+  /* =====================================================
+     MOBILE / NARROW SCREENS — windows go fullscreen,
+     no drag/resize, bigger tap targets, safe-area padding
+     ===================================================== */
+  body.is-mobile #taskbar {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    height: calc(34px + env(safe-area-inset-bottom, 0px));
+  }
+  body.is-mobile #desktop-icons {
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    left: calc(8px + env(safe-area-inset-left, 0px));
+    right: calc(8px + env(safe-area-inset-right, 0px));
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+    height: auto;
+    max-height: calc(100% - 90px);
+    gap: 6px;
+  }
+  body.is-mobile .icon { width: auto; height: 78px; }
+  body.is-mobile .icon .glyph { font-size: 30px; }
+
+  body.is-mobile .win.open {
+    position: fixed !important;
+    top: 0 !important; left: 0 !important;
+    width: 100% !important;
+    height: calc(100% - 34px - env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 100 !important;
+    padding-top: env(safe-area-inset-top, 0px);
+    border-width: 0 !important;
+    box-shadow: none !important;
+  }
+  body.is-mobile .win .resize-handle,
+  body.is-mobile .win .max-btn { display: none; }
+  body.is-mobile .tbtn { width: 26px; height: 24px; font-size: 14px; line-height: 22px; }
+  body.is-mobile .titlebar { padding: 8px 6px 8px 10px; font-size: 13px; }
+  body.is-mobile .titlebar-btns { gap: 6px; }
+  body.is-mobile .menubar { display: none; }
+  body.is-mobile .win-body { -webkit-overflow-scrolling: touch; }
+  body.is-mobile #terminal-input { font-size: 16px; }
+  body.is-mobile .task-item { max-width: 110px; }
+  body.is-mobile #start-menu { width: min(280px, 86vw); bottom: calc(36px + env(safe-area-inset-bottom, 0px)); }
+  body.is-mobile .sm-item, body.is-mobile .sm-sub-trigger { padding: 10px 10px; font-size: 13px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    body { transition: none; }
+    #breach-screen .line { animation: none; opacity: 1; }
+  }
+</style>
+</head>
+<body data-theme="light">
+
+<canvas id="matrix-bg"></canvas>
+<div id="scanlines"></div>
+<div id="vignette"></div>
+
+<div id="desktop-icons">
+  <div class="icon" tabindex="0" data-win="mycomputer"><div class="glyph">🖥️</div><span class="label">My Computer</span></div>
+  <div class="icon" tabindex="0" data-win="pentest"><div class="glyph">🛡️</div><span class="label">Pentest_Portfolio</span></div>
+  <div class="icon" tabindex="0" data-win="warhammer"><div class="glyph">⚔️</div><span class="label">Warhammer_Gallery</span></div>
+  <div class="icon" tabindex="0" data-win="projects"><div class="glyph">🗂️</div><span class="label">Side_Projects</span></div>
+  <div class="icon" tabindex="0" data-win="contact"><div class="glyph">✉️</div><span class="label">Contact.txt</span></div>
+  <div class="icon" tabindex="0" data-external="https://github.com/MrForshows"><div class="glyph">🐙</div><span class="label">GitHub</span></div>
+  <div class="icon" tabindex="0" data-win="terminal"><div class="glyph">⌨️</div><span class="label">Terminal</span></div>
+  <div class="icon" tabindex="0" data-win="recyclebin"><div class="glyph">🗑️</div><span class="label">Recycle Bin</span></div>
+</div>
+
+<!-- ===================== WINDOWS ===================== -->
+
+<div class="win raised" id="win-mycomputer" style="top:60px; left:120px; width:520px; height:420px;">
+  <div class="titlebar"><div class="ttl">🖥️ <span>My Computer - About Mike</span></div>
+    <div class="titlebar-btns"><div class="tbtn min-btn">_</div><div class="tbtn max-btn">▢</div><div class="tbtn close-btn">✕</div></div>
+  </div>
+  <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
+  <div class="win-body"><div class="win-content-inner">
+    <img src="assets/mike-portrait.jpg" alt="Mike Ackerman" class="profile-photo">
+    <h2 class="section-title">Mike Ackerman</h2>
+    <p><b>Security Professional</b> — CompTIA Security+, IT/Sysadmin background, offensive security.</p>
+    <p>I come up through systems administration and pivoted hard into security — pentesting, vulnerability
+    assessment, and building the tooling that makes security teams faster. I run a home lab for offensive
+    security practice and spend a lot of time at the intersection of AI tooling and SOC/security operations.</p>
+    <p><b>Certifications & focus areas:</b></p>
+    <ul>
+      <li>CompTIA Security+</li>
+      <li>Web application penetration testing (OWASP Top 10 methodology)</li>
+      <li>SOC / threat hunting fundamentals — Sysmon, Wazuh, Windows &amp; Linux log analysis</li>
+    </ul>
+    <p style="font-size:10px; clear:both;">Tip: open the <b>Terminal</b> icon and type <b>help</b>.</p>
+  </div></div>
+  <div class="statusbar">1 object(s)</div>
+  <div class="resize-handle"></div>
+</div>
+
+<div class="win raised" id="win-pentest" style="top:80px; left:180px; width:520px; height:400px;">
+  <div class="titlebar"><div class="ttl">🛡️ <span>Pentest_Portfolio</span></div>
+    <div class="titlebar-btns"><div class="tbtn min-btn">_</div><div class="tbtn max-btn">▢</div><div class="tbtn close-btn">✕</div></div>
+  </div>
+  <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
+  <div class="win-body"><div class="win-content-inner">
+    <h2 class="section-title">Security &amp; Penetration Testing</h2>
+    <div class="card">
+      <b>Web Application Penetration Test — Client Engagement</b><br>
+      Flat-fee, 20-hour scope. Two-phase methodology: automated scanning followed by manual testing
+      against 94 OWASP-aligned controls using Burp Suite as the primary instrument. Delivered a
+      professional report with CVSS scoring and a 90-day remediation retest window.
+      <div style="margin-top:6px;"><span class="tag">OWASP Top 10</span><span class="tag">Burp Suite</span><span class="tag">CVSS</span></div>
+    </div>
+    <div class="card">
+      <b>Bug Bounty / VDP Hunting</b><br>
+      Actively hunting on HackerOne, focused on vulnerability disclosure programs — IDOR,
+      information disclosure, subdomain takeover, and open redirect classes as a foundation.
+      <div style="margin-top:6px;"><span class="tag">HackerOne</span><span class="tag">IDOR</span></div>
+    </div>
+    <div class="card">
+      <b>Services</b>
+      <ul><li>Web application penetration testing</li><li>Vulnerability assessment &amp; reporting</li><li>Security tooling / automation builds for internal teams</li></ul>
+    </div>
+  </div></div>
+  <div class="statusbar">Scope: 94 controls tested</div>
+  <div class="resize-handle"></div>
+</div>
+
+<div class="win raised" id="win-warhammer" style="top:70px; left:240px; width:540px; height:420px;">
+  <div class="titlebar"><div class="ttl">⚔️ <span>Warhammer_Gallery</span></div>
+    <div class="titlebar-btns"><div class="tbtn min-btn">_</div><div class="tbtn max-btn">▢</div><div class="tbtn close-btn">✕</div></div>
+  </div>
+  <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
+  <div class="win-body"><div class="win-content-inner">
+    <h2 class="section-title">The Paint Table</h2>
+    <p>When I'm not breaking web apps, I'm building and painting minis. Click an album below to page through it.</p>
+    <div class="mini-shelf" id="wh-albums"></div>
+    <p style="margin-top:12px; font-size:10px;">More on the way — kits currently on the paint table aren't photographed yet.</p>
+  </div></div>
+  <div class="statusbar" id="wh-statusbar">4 album(s)</div>
+  <div class="resize-handle"></div>
+</div>
+
+<div class="win raised" id="win-projects" style="top:90px; left:300px; width:520px; height:400px;">
+  <div class="titlebar"><div class="ttl">🗂️ <span>Side_Projects</span></div>
+    <div class="titlebar-btns"><div class="tbtn min-btn">_</div><div class="tbtn max-btn">▢</div><div class="tbtn close-btn">✕</div></div>
+  </div>
+  <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
+  <div class="win-body"><div class="win-content-inner">
+    <h2 class="section-title">Builds &amp; Experiments</h2>
+    <div class="card">
+      <b>SENTINEL — SOC Dashboard</b><br>
+      React-based enterprise security operations platform with simulated real-time log ingestion
+      from Okta, Google Workspace, Jamf, Slack, and Zendesk. Automated AI analysis, MITRE ATT&amp;CK
+      mapping, and cross-source threat correlation.
+      <div style="margin-top:6px;"><span class="tag">React</span><span class="tag">MITRE ATT&CK</span><span class="tag">SOC</span></div>
+    </div>
+    <div class="card">
+      <b>Zendesk Automation Bots</b><br>
+      Ticket triage, auto-tagging, and AI-powered classification agents, explored for deployment via
+      Google Cloud Run and integrated with Claude Code / MCP tooling.
+      <div style="margin-top:6px;"><span class="tag">Claude Code</span><span class="tag">MCP</span><span class="tag">Cloud Run</span></div>
+    </div>
+    <div class="card">
+      <b>DIY Security Hardware</b><br>
+      A growing bench of hands-on builds: LAN Turtle clones, RFID cloners, wardriving rigs,
+      BadUSB/HID devices, and SDR setups.
+      <div style="margin-top:6px;"><span class="tag">Hardware</span><span class="tag">RF</span></div>
+    </div>
+  </div></div>
+  <div class="statusbar">3 item(s)</div>
+  <div class="resize-handle"></div>
+</div>
+
+<div class="win raised" id="win-contact" style="top:130px; left:360px; width:380px; height:280px;">
+  <div class="titlebar"><div class="ttl">✉️ <span>Contact.txt - Notepad</span></div>
+    <div class="titlebar-btns"><div class="tbtn min-btn">_</div><div class="tbtn max-btn">▢</div><div class="tbtn close-btn">✕</div></div>
+  </div>
+  <div class="menubar"><span>File</span><span>Edit</span><span>Search</span><span>Help</span></div>
+  <div class="win-body"><div class="win-content-inner" style="font-family: 'Courier New', monospace;">
+    Get in touch<br><br>
+    Email:   <a href="mailto:sec.m.ackerman@gmail.com">sec.m.ackerman@gmail.com</a><br>
+    GitHub:  <a href="https://github.com/MrForshows" target="_blank" rel="noopener">github.com/MrForshows</a><br>
+    LinkedIn: <a href="https://www.linkedin.com/in/ackermdmichael/" target="_blank" rel="noopener">linkedin.com/in/ackermdmichael</a><br><br>
+    -- open to pentest engagements &amp; security automation work --
+  </div></div>
+  <div class="statusbar">Ln 1, Col 1</div>
+  <div class="resize-handle"></div>
+</div>
+
+<div class="win raised" id="win-recyclebin" style="top:150px; left:420px; width:340px; height:220px;">
+  <div class="titlebar"><div class="ttl">🗑️ <span>Recycle Bin</span></div>
+    <div class="titlebar-btns"><div class="tbtn min-btn">_</div><div class="tbtn max-btn">▢</div><div class="tbtn close-btn">✕</div></div>
+  </div>
+  <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
+  <div class="win-body"><div class="win-content-inner">
+    <p>🗑️ This folder is empty.</p>
+    <p style="font-size:10px;">(Nothing gets deleted here — findings get reported, not swept under the rug.)</p>
+  </div></div>
+  <div class="statusbar">0 objects</div>
+  <div class="resize-handle"></div>
+</div>
+
+<div class="win raised" id="win-terminal" style="top:110px; left:200px; width:480px; height:340px;">
+  <div class="titlebar"><div class="ttl">⌨️ <span>Terminal</span></div>
+    <div class="titlebar-btns"><div class="tbtn min-btn">_</div><div class="tbtn max-btn">▢</div><div class="tbtn close-btn">✕</div></div>
+  </div>
+  <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
+  <div class="win-body" style="padding:0; display:flex; flex-direction:column;">
+    <div id="terminal-output"></div>
+    <div id="terminal-line" style="padding: 4px 8px; background:#020603;">
+      <span class="tprompt">C:\MACKERMAN&gt;</span>
+      <input id="terminal-input" type="text" autocomplete="off" spellcheck="false">
+    </div>
+  </div>
+  <div class="statusbar">type "help" for a list of commands</div>
+  <div class="resize-handle"></div>
+</div>
+
+<div class="win raised" id="win-readme" style="top:95px; left:260px; width:440px; height:420px;">
+  <div class="titlebar"><div class="ttl">📄 <span>README.txt - Notepad</span></div>
+    <div class="titlebar-btns"><div class="tbtn min-btn">_</div><div class="tbtn max-btn">▢</div><div class="tbtn close-btn">✕</div></div>
+  </div>
+  <div class="menubar"><span>File</span><span>Edit</span><span>Search</span><span>Help</span></div>
+  <div class="win-body"><div class="win-content-inner" style="font-family: 'Courier New', monospace; font-size:11.5px;">
+    <p style="font-family:Tahoma; font-weight:bold; font-size:12px;">Nice find. Here's the full terminal command list:</p>
+    <p>
+      help&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;show the command list<br>
+      whoami&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;about me<br>
+      ls&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;list desktop items<br>
+      open &lt;name&gt;&nbsp;&nbsp;&nbsp;&nbsp;open a window (e.g. open pentest)<br>
+      github&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;open my GitHub profile<br>
+      doom&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;you know what to do<br>
+      hack&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;engage hacker theme (breach sequence)<br>
+      normal&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return to standard desktop theme<br>
+      theme&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;show current theme<br>
+      matrix&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;toggle background rain, any theme<br>
+      coffee&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;brew some ascii coffee<br>
+      sudo &lt;anything&gt;&nbsp;&nbsp;try it and see<br>
+      date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;current date/time<br>
+      clear&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;clear the screen<br>
+      exit&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;close the terminal
+    </p>
+    <p style="font-family:Tahoma; font-size:10px;">There are also a couple of things in here that aren't in this list. Keep poking around.</p>
+  </div></div>
+  <div class="statusbar">hidden file — you found it</div>
+  <div class="resize-handle"></div>
+</div>
+
+<div class="win raised" id="win-doom" style="top:70px; left:220px; width:680px; height:520px;">
+  <div class="titlebar"><div class="ttl">👹 <span>DOOM.EXE</span></div>
+    <div class="titlebar-btns"><div class="tbtn min-btn">_</div><div class="tbtn max-btn">▢</div><div class="tbtn close-btn">✕</div></div>
+  </div>
+  <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
+  <div class="win-body" style="display:flex; flex-direction:column; align-items:center; padding:12px; background:#000;">
+    <div id="doom-status" style="font-family:'Courier New',monospace; font-size:11px; margin-bottom:8px; text-align:center; color:#3dff5a;">
+      Arrows to move &middot; Ctrl to fire &middot; Space to open doors &middot; Esc for menu
+    </div>
+    <canvas id="dosbox" style="width:640px; max-width:100%; height:400px; background:#000; margin:0 auto;"></canvas>
+  </div>
+  <div class="statusbar">id Software &copy; 1993 &mdash; shareware episode, freely distributable</div>
+  <div class="resize-handle"></div>
+</div>
+
+<!-- ===================== LIGHTBOX (Warhammer albums) ===================== -->
+<div id="lightbox-overlay">
+  <div id="lightbox-window" class="raised">
+    <div class="titlebar">
+      <div class="ttl">🖼️ <span id="lightbox-title">Album</span></div>
+      <div class="titlebar-btns"><div class="tbtn" id="lightbox-close">✕</div></div>
+    </div>
+    <div id="lightbox-stage">
+      <button class="lightbox-nav" id="lightbox-prev" aria-label="Previous">&#8249;</button>
+      <img id="lightbox-img" src="" alt="">
+      <button class="lightbox-nav" id="lightbox-next" aria-label="Next">&#8250;</button>
+    </div>
+    <div id="lightbox-footer">
+      <div id="lightbox-caption"></div>
+      <div id="lightbox-counter"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TASKBAR ===================== -->
+<div id="taskbar">
+  <div id="start-btn" class="btn98" onclick="toggleStart(event)">🪟 <span>Start</span></div>
+  <div id="taskbar-sep"></div>
+  <div id="task-items"></div>
+  <div id="theme-toggle" class="btn98" onclick="toggleTheme()" title="Toggle theme">🌗 Theme</div>
+  <div id="clock" class="raised"></div>
+</div>
+
+<!-- ===================== START MENU ===================== -->
+<div id="start-menu" class="raised">
+  <div id="start-menu-band"><span>MACKERMAN98</span></div>
+  <div id="start-menu-items">
+    <div class="sm-sub-trigger">
+      <div class="sm-glyph">📁</div> Programs <span class="sm-arrow">▶</span>
+      <div class="submenu raised">
+        <div class="sm-item" onclick="openWin('mycomputer'); closeStart();">🖥️ My Computer</div>
+        <div class="sm-item" onclick="openWin('pentest'); closeStart();">🛡️ Pentest_Portfolio</div>
+        <div class="sm-item" onclick="openWin('warhammer'); closeStart();">⚔️ Warhammer_Gallery</div>
+        <div class="sm-item" onclick="openWin('projects'); closeStart();">🗂️ Side_Projects</div>
+        <div class="sm-item" onclick="openWin('contact'); closeStart();">✉️ Contact.txt</div>
+        <div class="sm-item" onclick="window.open('https://github.com/MrForshows','_blank','noopener'); closeStart();">🐙 GitHub</div>
+        <div class="sm-item" onclick="openWin('terminal'); closeStart();">⌨️ Terminal</div>
+        <div class="sm-sub-trigger">
+          <div class="sm-glyph">🗃️</div> Accessories <span class="sm-arrow">▶</span>
+          <div class="submenu raised">
+            <div class="sm-item" onclick="openWin('readme'); closeStart();">📄 README.txt</div>
+            <div class="sm-item" onclick="openWin('doom'); closeStart();">👹 DOOM.EXE</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sm-item" onclick="openWin('mycomputer'); closeStart();"><div class="sm-glyph">🖥️</div> My Computer</div>
+    <div class="sm-item" onclick="openWin('terminal'); closeStart();"><div class="sm-glyph">⌨️</div> Terminal</div>
+    <div class="sm-sep"></div>
+    <div class="sm-item" onclick="openWin('recyclebin'); closeStart();"><div class="sm-glyph">🗑️</div> Recycle Bin</div>
+    <div class="sm-sep"></div>
+    <div class="sm-item" onclick="doShutdown();"><div class="sm-glyph">⏻</div> Shut Down...</div>
+  </div>
+</div>
+
+<!-- ===================== SHUTDOWN SCREEN ===================== -->
+<div id="shutdown-screen">
+  <div>It's now safe to close this tab.</div>
+  <small>(Just kidding — this is a portfolio, not a real OS. Nothing was actually shut down.)</small>
+  <button class="btn98" onclick="document.getElementById('shutdown-screen').classList.remove('open')">Restart</button>
+</div>
+
+<!-- ===================== BREACH TRANSITION SCREEN ===================== -->
+<div id="breach-screen"></div>
+
+<script>
+  /* ============ THEME ============ */
+  function setTheme(theme) {
+    document.body.setAttribute('data-theme', theme);
+    document.getElementById('start-menu-band').querySelector('span').textContent =
+      theme === 'hacker' ? 'root@mackerman' : 'MACKERMAN98';
+    if (theme === 'hacker') startMatrix(); else stopMatrix();
+  }
+  function toggleTheme() {
+    const current = document.body.getAttribute('data-theme');
+    setTheme(current === 'hacker' ? 'light' : 'hacker');
+  }
+
+  function breachSequence(toTheme, callback) {
+    const scr = document.getElementById('breach-screen');
+    scr.classList.add('open');
+    const lines = toTheme === 'hacker'
+      ? ['initializing uplink...', 'bypassing auth layer... OK', 'decrypting shell profile... OK', 'ACCESS GRANTED', 'welcome back, root.']
+      : ['closing shell session...', 'restoring desktop profile...', 'ACCESS GRANTED', 'welcome back.'];
+    scr.innerHTML = '';
+    let delay = 0;
+    lines.forEach((l, i) => {
+      const div = document.createElement('div');
+      div.className = 'line';
+      div.textContent = l;
+      div.style.animationDelay = (i * 250) + 'ms';
+      scr.appendChild(div);
+    });
+    setTimeout(() => {
+      scr.classList.remove('open');
+      setTheme(toTheme);
+      if (callback) callback();
+    }, lines.length * 250 + 400);
+  }
+
+  /* ============ MATRIX RAIN ============ */
+  const canvas = document.getElementById('matrix-bg');
+  const ctx = canvas.getContext('2d');
+  let matrixInterval = null;
+  function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+  const chars = 'アイウエオカキクケコサシスセソ01アイウエオカキクケコ';
+  const fontSize = window.matchMedia('(max-width: 820px)').matches ? 22 : 15;
+  let columns = Math.floor(canvas.width / fontSize);
+  let drops = new Array(columns).fill(1);
+  function drawMatrix() {
+    ctx.fillStyle = 'rgba(6,9,7,0.08)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#2c8f42';
+    ctx.font = fontSize + 'px monospace';
+    for (let i = 0; i < drops.length; i++) {
+      const text = chars[Math.floor(Math.random() * chars.length)];
+      ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+      if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+  }
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function startMatrix() {
+    if (!matrixInterval) matrixInterval = setInterval(drawMatrix, reduceMotion ? 400 : (isMobile() ? 80 : 50));
+    document.body.classList.add('matrix-on');
+  }
+  function stopMatrix() {
+    clearInterval(matrixInterval); matrixInterval = null;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    document.body.classList.remove('matrix-on');
+  }
+
+  /* ============ MOBILE / RESPONSIVE DETECTION ============ */
+  const mobileQuery = window.matchMedia('(max-width: 820px)');
+  function applyMobileClass() {
+    document.body.classList.toggle('is-mobile', mobileQuery.matches);
+  }
+  applyMobileClass();
+  mobileQuery.addEventListener('change', applyMobileClass);
+  function isMobile() { return document.body.classList.contains('is-mobile'); }
+
+  /* ============ WINDOW MANAGER ============ */
+  const windows = ['mycomputer','pentest','warhammer','projects','contact','terminal','readme','doom','recyclebin'];
+  const titles = {
+    mycomputer: '🖥️ My Computer', pentest: '🛡️ Pentest_Portfolio', warhammer: '⚔️ Warhammer_Gallery',
+    projects: '🗂️ Side_Projects', contact: '✉️ Contact.txt', terminal: '⌨️ Terminal', readme: '📄 README.txt',
+    doom: '👹 DOOM.EXE', recyclebin: '🗑️ Recycle Bin'
+  };
+  let zTop = 20;
+  let activeWin = null;
+
+  function bringToFront(id) {
+    const el = document.getElementById('win-' + id);
+    zTop += 1;
+    el.style.zIndex = zTop;
+    windows.forEach(w => document.getElementById('win-' + w).classList.add('inactive'));
+    el.classList.remove('inactive');
+    activeWin = id;
+    renderTaskItems();
+  }
+  function openWin(id) {
+    const el = document.getElementById('win-' + id);
+    el.classList.add('open');
+    bringToFront(id);
+    if (id === 'terminal') document.getElementById('terminal-input').focus();
+    if (id === 'doom') launchDoom();
+  }
+  function closeWin(id) {
+    document.getElementById('win-' + id).classList.remove('open');
+    if (activeWin === id) activeWin = null;
+    renderTaskItems();
+  }
+  function minimizeWin(id) {
+    document.getElementById('win-' + id).classList.remove('open');
+    renderTaskItems();
+  }
+  function renderTaskItems() {
+    const container = document.getElementById('task-items');
+    container.innerHTML = '';
+    windows.forEach(id => {
+      const el = document.getElementById('win-' + id);
+      if (el.classList.contains('open')) {
+        const btn = document.createElement('div');
+        btn.className = 'task-item btn98' + (activeWin === id ? ' active' : '');
+        btn.textContent = titles[id];
+        btn.onclick = () => openWin(id);
+        container.appendChild(btn);
+      }
+    });
+  }
+
+  document.querySelectorAll('.icon').forEach(icon => {
+    let lastClick = 0;
+    icon.addEventListener('click', () => {
+      document.querySelectorAll('.icon').forEach(i => i.classList.remove('selected'));
+      icon.classList.add('selected');
+      if (icon.dataset.external) {
+        if (isMobile()) { window.open(icon.dataset.external, '_blank', 'noopener'); return; }
+        const now = Date.now();
+        if (now - lastClick < 400) window.open(icon.dataset.external, '_blank', 'noopener');
+        lastClick = now;
+        return;
+      }
+      if (isMobile()) { openWin(icon.dataset.win); return; } // single tap on touch devices
+      const now = Date.now();
+      if (now - lastClick < 400) openWin(icon.dataset.win);
+      lastClick = now;
+    });
+    icon.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      if (icon.dataset.external) window.open(icon.dataset.external, '_blank', 'noopener');
+      else openWin(icon.dataset.win);
+    });
+  });
+
+  windows.forEach(id => {
+    const el = document.getElementById('win-' + id);
+    el.querySelector('.close-btn').onclick = () => closeWin(id);
+    el.querySelector('.min-btn').onclick = () => minimizeWin(id);
+    el.querySelector('.max-btn').onclick = () => toggleMax(id);
+    el.addEventListener('pointerdown', () => bringToFront(id));
+    makeDraggable(el, el.querySelector('.titlebar'));
+    makeResizable(el, el.querySelector('.resize-handle'));
+  });
+
+  let maxState = {};
+  function toggleMax(id) {
+    const el = document.getElementById('win-' + id);
+    if (!maxState[id]) {
+      maxState[id] = { top: el.style.top, left: el.style.left, width: el.style.width, height: el.style.height };
+      el.style.top = '0px'; el.style.left = '0px';
+      el.style.width = '100vw'; el.style.height = 'calc(100vh - 30px)';
+    } else {
+      Object.assign(el.style, maxState[id]);
+      maxState[id] = null;
+    }
+  }
+  function makeDraggable(win, handle) {
+    let ox, oy, dragging = false, pid = null;
+    handle.addEventListener('pointerdown', e => {
+      if (e.target.closest('.tbtn')) return; // let close/min/max buttons receive their own click
+      if (isMobile()) return; // fullscreen on mobile — nothing to drag
+      dragging = true; pid = e.pointerId;
+      ox = e.clientX - win.offsetLeft; oy = e.clientY - win.offsetTop;
+      handle.setPointerCapture(pid);
+      bringToFront(win.id.replace('win-', '')); e.preventDefault();
+    });
+    handle.addEventListener('pointermove', e => {
+      if (!dragging || e.pointerId !== pid) return;
+      let nx = e.clientX - ox, ny = Math.max(0, e.clientY - oy);
+      win.style.left = nx + 'px'; win.style.top = ny + 'px';
+    });
+    function endDrag(e) {
+      if (pid !== null && handle.hasPointerCapture && handle.hasPointerCapture(pid)) handle.releasePointerCapture(pid);
+      dragging = false; pid = null;
+    }
+    handle.addEventListener('pointerup', endDrag);
+    handle.addEventListener('pointercancel', endDrag);
+  }
+  function makeResizable(win, handle) {
+    let resizing = false, sx, sy, sw, sh, pid = null;
+    handle.addEventListener('pointerdown', e => {
+      if (isMobile()) return; // no manual resize on mobile — window is fullscreen
+      resizing = true; pid = e.pointerId;
+      sx = e.clientX; sy = e.clientY; sw = win.offsetWidth; sh = win.offsetHeight;
+      handle.setPointerCapture(pid);
+      e.stopPropagation(); e.preventDefault();
+    });
+    handle.addEventListener('pointermove', e => {
+      if (!resizing || e.pointerId !== pid) return;
+      win.style.width = Math.max(280, sw + (e.clientX - sx)) + 'px';
+      win.style.height = Math.max(180, sh + (e.clientY - sy)) + 'px';
+    });
+    function endResize() {
+      if (pid !== null && handle.hasPointerCapture && handle.hasPointerCapture(pid)) handle.releasePointerCapture(pid);
+      resizing = false; pid = null;
+    }
+    handle.addEventListener('pointerup', endResize);
+    handle.addEventListener('pointercancel', endResize);
+  }
+
+  /* ============ START MENU ============ */
+  function toggleStart(e) {
+    e.stopPropagation();
+    const menu = document.getElementById('start-menu');
+    const btn = document.getElementById('start-btn');
+    menu.classList.toggle('open');
+    btn.classList.toggle('active', menu.classList.contains('open'));
+  }
+  function closeStart() {
+    document.getElementById('start-menu').classList.remove('open');
+    document.getElementById('start-btn').classList.remove('active');
+  }
+  document.addEventListener('click', (e) => {
+    const menu = document.getElementById('start-menu');
+    if (menu.classList.contains('open') && !menu.contains(e.target) && e.target.id !== 'start-btn') closeStart();
+  });
+  function doShutdown() { closeStart(); document.getElementById('shutdown-screen').classList.add('open'); }
+
+  // touch devices: tap a trigger (Programs, Accessories, ...) to expand instead of relying on hover
+  document.querySelectorAll('.sm-sub-trigger').forEach(trigger => {
+    trigger.addEventListener('click', (e) => {
+      if (!window.matchMedia('(hover: none)').matches) return; // let hover devices use CSS :hover
+      if (e.target.closest('.sm-item')) return; // leaf actions (e.g. README.txt) handle themselves
+      e.stopPropagation(); // don't also toggle a parent trigger (e.g. Programs) when tapping a nested one (Accessories)
+      trigger.classList.toggle('expanded');
+    });
+  });
+
+  /* ============ CLOCK ============ */
+  function tickClock() {
+    const now = new Date();
+    let h = now.getHours();
+    const m = now.getMinutes().toString().padStart(2, '0');
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12; if (h === 0) h = 12;
+    document.getElementById('clock').textContent = `${h}:${m} ${ampm}`;
+  }
+  tickClock();
+  setInterval(tickClock, 1000 * 10);
+
+  /* ============ TERMINAL ============ */
+  const termOutput = document.getElementById('terminal-output');
+  const termInput = document.getElementById('terminal-input');
+  const coffeeArt = "    ( (\n     ) )\n  ........\n  |      |]\n  \\      /\n   `----'";
+  const helpText =
+`Available commands:
+  help              show this list
+  whoami            about me
+  ls                list desktop items
+  open <name>       open a window (e.g. open pentest)
+  github            open my GitHub profile
+  doom              you know what to do
+  hack              engage hacker theme (breach sequence)
+  normal            return to standard desktop theme
+  theme             show current theme
+  matrix            toggle background rain
+  coffee            brew some ascii coffee
+  sudo <anything>   try it and see
+  date              current date/time
+  clear             clear the screen
+  exit              close this terminal`;
+
+  function printLine(text) { termOutput.textContent += text + '\n'; termOutput.scrollTop = termOutput.scrollHeight; }
+
+  function handleCommand(raw) {
+    const cmd = raw.trim();
+    printLine('C:\\MACKERMAN> ' + cmd);
+    const lower = cmd.toLowerCase();
+
+    if (lower === '') { return; }
+    else if (lower === 'help') { printLine(helpText); }
+    else if (lower === 'whoami') { printLine('mike ackerman — security professional. sysadmin roots, offensive security focus.'); }
+    else if (lower === 'ls') { printLine(windows.filter(w => w !== 'terminal').join('  ')); }
+    else if (lower.startsWith('open ')) {
+      const target = lower.slice(5).trim();
+      const match = windows.find(w => w.includes(target));
+      if (match) { printLine('opening ' + match + '...'); openWin(match); }
+      else { printLine(`no such window: ${target}`); }
+    }
+    else if (lower === 'github') { printLine('opening github.com/MrForshows...'); window.open('https://github.com/MrForshows','_blank','noopener'); }
+    else if (lower === 'doom') {
+      if (isMobile()) { printLine('DOOM needs a real keyboard — open this on a desktop browser.'); }
+      else { printLine('rip and tear...'); openWin('doom'); }
+    }
+    else if (lower === 'hack' || lower === 'sudo enable hacker mode' || lower === 'enable hacker mode') {
+      if (document.body.getAttribute('data-theme') === 'hacker') { printLine('hacker mode already active.'); }
+      else { printLine('engaging hacker mode...'); breachSequence('hacker'); }
+    }
+    else if (lower === 'normal' || lower === 'exit hacker mode' || lower === 'unhack') {
+      if (document.body.getAttribute('data-theme') !== 'hacker') { printLine('already in standard mode.'); }
+      else { printLine('reverting to standard desktop...'); breachSequence('light'); }
+    }
+    else if (lower === 'theme') { printLine('current theme: ' + document.body.getAttribute('data-theme')); }
+    else if (lower === 'matrix') {
+      if (matrixInterval) { stopMatrix(); printLine('rain module disabled.'); }
+      else { startMatrix(); printLine('rain module enabled.'); }
+    }
+    else if (lower === 'coffee') { printLine(coffeeArt + '\n  fuel acquired.'); }
+    else if (lower === 'sudo make me a sandwich') { printLine('okay.'); }
+    else if (lower.startsWith('sudo')) { printLine('permission denied: nice try. this isn\'t a real shell.'); }
+    else if (lower === 'date') { printLine(new Date().toString()); }
+    else if (lower === 'clear' || lower === 'cls') { termOutput.textContent = ''; }
+    else if (lower === 'exit' || lower === 'close') { closeWin('terminal'); }
+    else if (lower === 'iddqd' || lower === 'konami') { printLine('god mode... just kidding. but nice try. 🎮'); }
+    else { printLine(`'${cmd}' is not recognized as an internal or external command.`); }
+  }
+
+  termInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { handleCommand(termInput.value); termInput.value = ''; }
+  });
+  printLine('MACKERMAN OS [Version 98.1]');
+  printLine('Type "help" to see what this thing can do.\n');
+
+  /* ============ KONAMI CODE EASTER EGG ============ */
+  const konamiSeq = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+  let konamiPos = 0;
+  document.addEventListener('keydown', (e) => {
+    if (e.key === konamiSeq[konamiPos]) {
+      konamiPos++;
+      if (konamiPos === konamiSeq.length) {
+        konamiPos = 0;
+        document.body.style.transition = 'filter 0.3s';
+        document.body.style.filter = 'invert(1) hue-rotate(180deg)';
+        setTimeout(() => { document.body.style.filter = 'none'; }, 1200);
+        openWin('terminal');
+        printLine('>>> KONAMI CODE ACCEPTED <<<');
+      }
+    } else {
+      konamiPos = (e.key === konamiSeq[0]) ? 1 : 0;
+    }
+  });
+
+  /* ============ VIRTUAL KEYBOARD HANDLING (mobile) ============ */
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      if (!isMobile()) return;
+      const vh = window.visualViewport.height;
+      document.querySelectorAll('.win.open').forEach(w => {
+        w.style.height = vh + 'px';
+      });
+    });
+  }
+
+  /* ============ DOOM (lazy-loaded js-dos, desktop only) ============ */
+  let doomRequested = false;
+  function launchDoom() {
+    const status = document.getElementById('doom-status');
+    if (doomRequested) return;
+    if (isMobile()) {
+      if (status) status.textContent = 'DOOM needs a real keyboard — open this on a desktop browser.';
+      return;
+    }
+    doomRequested = true;
+    if (status) status.textContent = 'Loading DOOM (shareware, a few MB — give it a moment)...';
+    const script = document.createElement('script');
+    script.src = 'https://js-dos.com/6.22/current/js-dos.js';
+    script.onload = () => {
+      try {
+        const canvas = document.getElementById('dosbox');
+        Dos(canvas, {
+          wdosboxUrl: 'https://js-dos.com/6.22/current/wdosbox.js'
+        }).ready((fs, main) => {
+          fs.extract('https://js-dos.com/cdn/upload/DOOM-@evilution.zip').then(() => {
+            main(['-c', 'cd DOOM', '-c', 'DOOM.EXE']).then(() => {
+              if (status) status.textContent = 'Arrows to move · Ctrl to fire · Space to open doors · Esc for menu';
+            });
+          }).catch(() => {
+            if (status) status.textContent = 'Could not load the DOOM files — try reopening this window.';
+            doomRequested = false;
+          });
+        });
+      } catch (err) {
+        if (status) status.textContent = 'DOOM failed to start — try reopening this window.';
+        doomRequested = false;
+      }
+    };
+    script.onerror = () => {
+      if (status) status.textContent = 'Could not load DOOM — check your connection and try again.';
+      doomRequested = false;
+    };
+    document.body.appendChild(script);
+  }
+
+  /* ============ WARHAMMER GALLERY: ALBUMS + LIGHTBOX ============ */
+  // placeholder names/captions — swap these once real army names are confirmed
+  const whAlbums = [
+    {
+      key: 'red-squad',
+      name: 'Drukhari',
+      cover: 'assets/wh/1-army-group.jpg',
+      photos: [
+        { src: 'assets/wh/1-army-group.jpg', caption: 'Drukhari raiding party' }
+      ]
+    },
+    {
+      key: 'purple-squad',
+      name: 'Drukhari Kill Team',
+      cover: 'assets/wh/3-purple-sniper.jpg',
+      photos: [
+        { src: 'assets/wh/3-purple-sniper.jpg', caption: 'Sniper' },
+        { src: 'assets/wh/5-two-purple.jpg', caption: 'Kill team pair, workbench shot' },
+        { src: 'assets/wh/6-purple-squad-desk.jpg', caption: 'Kill team on the paint desk' },
+        { src: 'assets/wh/7-purple-banner.jpg', caption: 'Banner bearer' },
+        { src: 'assets/wh/8-purple-dynamic-a.jpg', caption: 'Dynamic pose, dual blades' },
+        { src: 'assets/wh/10-purple-dynamic-b.jpg', caption: 'Dynamic pose, close-up' }
+      ]
+    },
+    {
+      key: 'nurgle-squad',
+      name: 'Nurgle Plague Marines — Kill Team',
+      cover: 'assets/wh/11-nurgle-squad.jpg',
+      photos: [
+        { src: 'assets/wh/11-nurgle-squad.jpg', caption: 'Plague Marine kill team' },
+        { src: 'assets/wh/2-nurgle-marine.jpg', caption: 'Heavy weapon Plague Marine, close-up' }
+      ]
+    },
+    {
+      key: 'vehicles',
+      name: 'Drukhari — Vehicles',
+      cover: 'assets/wh/9-vehicle-finished.jpg',
+      photos: [
+        { src: 'assets/wh/9-vehicle-finished.jpg', caption: 'Finished hull, top view' },
+        { src: 'assets/wh/4-vehicle-wing.jpg', caption: 'In-progress wing detail' }
+      ]
+    }
+  ];
+
+  function renderAlbumTiles() {
+    const container = document.getElementById('wh-albums');
+    if (!container) return;
+    container.innerHTML = '';
+    whAlbums.forEach(album => {
+      const tile = document.createElement('div');
+      tile.className = 'album-tile';
+      tile.innerHTML = `
+        <img src="${album.cover}" alt="${album.name}" loading="lazy">
+        <div class="album-count">${album.photos.length}</div>
+        <div class="album-label">${album.name}</div>
+      `;
+      tile.addEventListener('click', () => openLightbox(album.key));
+      container.appendChild(tile);
+    });
+    const statusbar = document.getElementById('wh-statusbar');
+    if (statusbar) statusbar.textContent = `${whAlbums.length} album(s)`;
+  }
+  renderAlbumTiles();
+
+  let lbAlbumIndex = 0, lbPhotoIndex = 0;
+  function openLightbox(key) {
+    lbAlbumIndex = whAlbums.findIndex(a => a.key === key);
+    if (lbAlbumIndex === -1) lbAlbumIndex = 0;
+    lbPhotoIndex = 0;
+    renderLightbox();
+    document.getElementById('lightbox-overlay').classList.add('open');
+  }
+  function closeLightbox() { document.getElementById('lightbox-overlay').classList.remove('open'); }
+  function lightboxNext() {
+    const album = whAlbums[lbAlbumIndex];
+    lbPhotoIndex = (lbPhotoIndex + 1) % album.photos.length;
+    renderLightbox();
+  }
+  function lightboxPrev() {
+    const album = whAlbums[lbAlbumIndex];
+    lbPhotoIndex = (lbPhotoIndex - 1 + album.photos.length) % album.photos.length;
+    renderLightbox();
+  }
+  function renderLightbox() {
+    const album = whAlbums[lbAlbumIndex];
+    const photo = album.photos[lbPhotoIndex];
+    document.getElementById('lightbox-title').textContent = album.name;
+    document.getElementById('lightbox-img').src = photo.src;
+    document.getElementById('lightbox-img').alt = photo.caption || album.name;
+    document.getElementById('lightbox-caption').textContent = photo.caption || '';
+    document.getElementById('lightbox-counter').textContent = `${lbPhotoIndex + 1} of ${album.photos.length}`;
+    const multi = album.photos.length > 1;
+    document.getElementById('lightbox-prev').style.display = multi ? 'flex' : 'none';
+    document.getElementById('lightbox-next').style.display = multi ? 'flex' : 'none';
+  }
+  document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+  document.getElementById('lightbox-prev').addEventListener('click', lightboxPrev);
+  document.getElementById('lightbox-next').addEventListener('click', lightboxNext);
+  document.getElementById('lightbox-overlay').addEventListener('click', (e) => {
+    if (e.target.id === 'lightbox-overlay') closeLightbox(); // click outside the window closes it
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!document.getElementById('lightbox-overlay').classList.contains('open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowRight') lightboxNext();
+    else if (e.key === 'ArrowLeft') lightboxPrev();
+  });
+
+  openWin('mycomputer');
+</script>
+
+</body>
+</html>
